@@ -124,7 +124,7 @@ async function waitFor(fn, timeout, label) {
   check('自動テスト: 実行ボタンが削除されている', $('btn-run-tests') === null);
   check('自動テスト: 結果一覧の要素が削除されている', $('test-results') === null && $('test-summary') === null);
   check('自動テスト: テスト用スクリプトが index.html に含まれない',
-    html.indexOf('sudoku-tests') < 0 && html.indexOf('SudokuTests') < 0);
+    html.indexOf('number-place-tests') < 0 && html.indexOf('NumberPlaceTests') < 0);
 
   /* ---------------------------------------------------- プレイモード生成 */
   click($('btn-new'));
@@ -395,7 +395,7 @@ async function waitFor(fn, timeout, label) {
     $('notice').textContent);
 
   /* ------------------------------------------------------------ 保存内容の確認 */
-  const saved = JSON.parse(win.localStorage.getItem('sudoku-app-state'));
+  const saved = JSON.parse(win.localStorage.getItem('number-place-app-state'));
   check('保存: version 3 の状態が保存される', saved.version === 3, 'version=' + saved.version);
   check('保存: 共有盤面（board/notes/undo/redo/mode）が保存される',
     Array.isArray(saved.board) && Array.isArray(saved.notes) && Array.isArray(saved.undo) &&

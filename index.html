@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>数独（ナンプレ）｜唯一解の生成・候補メモ・次の一手・解析</title>
+<title>ナンバープレイス｜唯一解の生成・候補メモ・次の一手・解析</title>
 <style>
 /* =============================================================================
    デザイン方針：「計測器（原稿用紙＋製図）」— 9×9 の升目を主役に、
@@ -250,8 +250,8 @@ dialog p{white-space:pre-line}
   <div class="brand">
     <span class="brand-mark" aria-hidden="true">九</span>
     <div>
-      <h1>数独（ナンプレ）</h1>
-      <p class="lead">唯一解を検証して自動生成する数独アプリです。候補メモ・次の一手・解析まで、すべてブラウザ内だけで動作します（外部通信なし）。</p>
+      <h1>ナンバープレイス</h1>
+      <p class="lead">唯一解を検証して自動生成するナンバープレイスアプリです。候補メモ・次の一手・解析まで、すべてブラウザ内だけで動作します（外部通信なし）。</p>
     </div>
   </div>
   <div class="modes" role="tablist" aria-label="モード切り替え">
@@ -269,8 +269,8 @@ dialog p{white-space:pre-line}
   <div class="layout">
     <div class="col-board">
       <section class="panel board-panel" aria-labelledby="board-heading">
-        <h2 id="board-heading" class="visually-hidden">数独盤面</h2>
-        <div id="board" role="grid" aria-label="数独盤面 9行9列" aria-rowcount="9" aria-colcount="9"></div>
+        <h2 id="board-heading" class="visually-hidden">ナンバープレイス盤面</h2>
+        <div id="board" role="grid" aria-label="ナンバープレイス盤面 9行9列" aria-rowcount="9" aria-colcount="9"></div>
         <input id="cell-key-input" class="cell-key-input" type="text" inputmode="numeric" pattern="[0-9]*"
           autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
           tabindex="-1" aria-hidden="true" aria-label="数字入力用のキーボード入力欄">
@@ -376,9 +376,9 @@ dialog p{white-space:pre-line}
   </form>
 </dialog>
 
-<script id="sudoku-core">
+<script id="number-place-core">
 /* =============================================================================
- * SudokuCore — DOM に依存しない数独の計算ロジック
+ * NumberPlaceCore — DOM に依存しないナンバープレイスの計算ロジック
  * -----------------------------------------------------------------------------
  * ・このスクリプトは「純粋な計算」だけを持ち、DOM を一切参照しない。
  * ・同じソースをメインスレッド（この script タグ）と、Blob から作る Web Worker の
@@ -389,7 +389,7 @@ dialog p{white-space:pre-line}
  *   という 2 通りの駆動方法を取れるようにしている。
  * ・探索関数は元の盤面を書き換えない（内部で Int8Array にコピーしてから探索する）。
  * ===========================================================================*/
-var SudokuCore = (function () {
+var NumberPlaceCore = (function () {
   'use strict';
 
   var FULL_MASK = 0x3FE;               // bit1..bit9 = 数字 1..9
@@ -1021,9 +1021,9 @@ var SudokuCore = (function () {
   };
 })();
 </script>
-<script id="sudoku-ui">
+<script id="number-place-ui">
 /* =============================================================================
- * SudokuApp UI — 状態管理 / 描画 / 入力 / ヒント / 解析 / 保存 を担当する層
+ * NumberPlaceApp UI — 状態管理 / 描画 / 入力 / ヒント / 解析 / 保存 を担当する層
  * -----------------------------------------------------------------------------
  * 設計の要点（盤面共有モデル）:
  *  1) 盤面・候補メモ・Undo/Redo 履歴・選択マス・入力モードは「両モードで共有」する。
@@ -1037,16 +1037,16 @@ var SudokuCore = (function () {
  *  4) 唯一解と判定済みの盤面は「この盤面をプレイ問題として採用」でプレイ問題にできる。
  *
  * 役割の分離:
- *   SudokuCore … 数独の計算（純粋関数・ジェネレータ。DOM を知らない）
+ *   NumberPlaceCore … ナンバープレイスの計算（純粋関数・ジェネレータ。DOM を知らない）
  *   この層     … 状態、DOM 描画、イベント、重い処理の駆動、保存
  * 重い処理は識別子（app.opToken / app.verifyToken / taskId）で古い結果を破棄する。
  * ===========================================================================*/
 (function () {
   'use strict';
-  var C = SudokuCore;
+  var C = NumberPlaceCore;
 
   /* ------------------------------------------------------------------ 定数 */
-  var SAVE_KEY = 'sudoku-app-state';
+  var SAVE_KEY = 'number-place-app-state';
   var SAVE_VERSION = 3;
   // Undo/Redo 履歴の上限。超えた場合は古い方（先頭）から破棄する。
   var HISTORY_LIMIT = 200;
@@ -1217,7 +1217,7 @@ var SudokuCore = (function () {
       workerBroken = true; notifyWorkerFallback(); return null;
     }
     try {
-      var src = $('sudoku-core').textContent;
+      var src = $('number-place-core').textContent;
       var url = URL.createObjectURL(new Blob([src], { type: 'application/javascript' }));
       worker = new Worker(url);
       worker.onerror = function () {
@@ -2193,7 +2193,7 @@ var SudokuCore = (function () {
   /* --------------------------------------------------------------- 保存 */
   function initStorage() {
     try {
-      var k = '__sudoku_probe__';
+      var k = '__numberplace_probe__';
       localStorage.setItem(k, '1');
       localStorage.removeItem(k);
       app.storageOk = true;

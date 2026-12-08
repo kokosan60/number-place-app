@@ -16,7 +16,7 @@ function extract(id) {
   return m[1];
 }
 
-const core = extract('sudoku-core');
+const core = extract('number-place-core');
 const tests = fs.readFileSync(path.join(__dirname, 'tests.js'), 'utf8');
 
 const ctx = {
@@ -28,7 +28,7 @@ vm.createContext(ctx);
 vm.runInContext(core, ctx);
 vm.runInContext(tests, ctx);
 
-const out = ctx.SudokuTests.run();
+const out = ctx.NumberPlaceTests.run();
 for (const r of out.results) {
   console.log((r.pass ? 'PASS' : 'FAIL') + '  [' + String(r.ms).padStart(6) + 'ms]  ' + r.name + (r.slow ? '  (slow)' : ''));
   if (!r.pass) console.log('      → ' + r.detail.replace(/\n/g, '\n        '));

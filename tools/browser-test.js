@@ -14,7 +14,7 @@ const http = require('http');
 const { chromium } = require('playwright');
 
 const INDEX = path.join(__dirname, '..', 'index.html');
-const SHOT_DIR = process.env.SHOT_DIR || path.join(os.tmpdir(), 'sudoku-browser-test');
+const SHOT_DIR = process.env.SHOT_DIR || path.join(os.tmpdir(), 'number-place-browser-test');
 const results = [];
 function check(name, cond, detail) {
   results.push({ name, pass: !!cond, detail: detail || '' });
@@ -158,7 +158,7 @@ async function confirmLoop(page, fn) {
     check('A-保存: リロード後も盤面が復元される',
       JSON.stringify(await values(page)) === JSON.stringify(afterTyping));
     check('A-保存: 保存形式が version 3',
-      (await page.evaluate(() => JSON.parse(localStorage.getItem('sudoku-app-state')).version)) === 3);
+      (await page.evaluate(() => JSON.parse(localStorage.getItem('number-place-app-state')).version)) === 3);
     check('A-保存: 復元後の再検証が完了して正解依存ボタンが有効になる',
       await page.evaluate(() => !document.getElementById('btn-check').disabled));
 
